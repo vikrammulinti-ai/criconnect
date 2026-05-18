@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react';
+import { Briefcase, MapPin } from 'lucide-react';
+import api from '../../services/api';
+import Loader from '../../components/common/Loader';
+import SectionTitle from '../../components/ui/SectionTitle';
+
+export default function Recruitment() {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get('/recruitment').then(({ data }) => setPosts(data.posts || [])).finally(() => setLoading(false));
+  }, []);
+
+  const apply = async (id) => {
+    await api.post(`/recruitment/${id}/apply`, { message: 'Interested — available for trial.' });
+    alert('Application sent!');
+  };
+
+  return (
+    <section>
+      <SectionTitle
+        eyebrow="Talent"
+        title="Recruitment marketplace"
+        subtitle="Fast bowlers, keepers, coaches — apply in one tap."
+      />
+      {loading ? (
+        <Loader />
+      ) : (
+        <ul className="grid gap-5 lg:grid-cols-2">
+          {posts.map((p) => (
+            <li key={p._id} className="card-hover flex flex-col p-6">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <Briefcase className="h-3.5 w-3.5" /> {p.roleNeeded}
+              </span>
+              <h3 className="mt-4 text-xl font-bold text-slate-900">{p.title}</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{p.description}</p>
+              {p.location && (
+                <p className="mt-3 flex items-center gap-1 text-xs text-slate-500">
+                  <MapPin className="h-3.5 w-3.5" /> {p.location}
+                </p>
+              )}
+              <button type="button" className="btn-primary mt-6 w-full sm:w-auto" onClick={() => apply(p._id)}>
+                Apply now
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
