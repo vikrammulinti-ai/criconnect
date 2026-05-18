@@ -21,7 +21,7 @@ export default function Teams() {
         eyebrow="Squads"
         title="Teams"
         subtitle="Logos, jersey colors, and win records — your club identity."
-        action={<Link to="/register" className="btn-primary text-sm"><Plus className="h-4 w-4" /> Create team</Link>}
+        action={<Link to="/teams/new" className="btn-primary text-sm"><Plus className="h-4 w-4" /> Create team</Link>}
       />
       {loading ? (
         <Loader />

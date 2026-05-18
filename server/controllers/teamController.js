@@ -52,7 +52,8 @@ export const addPlayerToTeam = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error('Team not found');
   }
-  if (!team.players.includes(playerId)) team.players.push(playerId);
+  const exists = team.players.some((p) => p.toString() === playerId?.toString());
+  if (!exists) team.players.push(playerId);
   await team.save();
   res.json({ success: true, team });
 });

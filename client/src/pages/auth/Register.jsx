@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ArrowRight, UserPlus } from 'lucide-react';
 import { registerUser } from '../../store/authSlice';
 
@@ -15,6 +15,7 @@ export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'viewer', college: '' });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { loading, error } = useSelector((s) => s.auth);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -41,8 +42,9 @@ export default function Register() {
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
-          <button type="submit" className="btn-primary w-full py-3">
-            Create account <ArrowRight className="h-4 w-4" />
+          {error && <p className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+          <button type="submit" className="btn-primary w-full py-3" disabled={loading}>
+            {loading ? 'Creating account…' : <>Create account <ArrowRight className="h-4 w-4" /></>}
           </button>
         </div>
         <p className="mt-6 text-center text-sm text-slate-500">

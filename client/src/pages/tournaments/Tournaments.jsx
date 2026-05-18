@@ -19,7 +19,7 @@ export default function Tournaments() {
         eyebrow="Leagues"
         title="Tournaments"
         subtitle="T20, T10, points tables, and IPL-style caps."
-        action={<Link to="/register" className="btn-primary text-sm"><Plus className="h-4 w-4" /> Host league</Link>}
+        action={<Link to="/tournaments/new" className="btn-primary text-sm"><Plus className="h-4 w-4" /> Host league</Link>}
       />
       {loading ? (
         <Loader />

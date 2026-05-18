@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Bell, Menu, Trophy, X, Zap } from 'lucide-react';
+import { Bell, Menu, Trophy, User, X, Zap } from 'lucide-react';
 import { logout } from '../../store/authSlice';
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/players', label: 'Players' },
   { to: '/feed', label: 'Feed' },
   { to: '/recruitment', label: 'Recruit' },
+  { to: '/colleges', label: 'Colleges' },
 ];
 
 export default function Navbar() {
@@ -49,6 +50,13 @@ export default function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
             <>
+              <Link
+                to="/profile"
+                className="hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex"
+                title="My profile"
+              >
+                <User className="h-5 w-5" />
+              </Link>
               <Link
                 to="/notifications"
                 className="relative hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex"
@@ -92,6 +100,7 @@ export default function Navbar() {
             {user && (
               <>
                 <NavLink to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</NavLink>
+                <NavLink to="/profile" className={linkClass} onClick={() => setOpen(false)}>Profile</NavLink>
                 <button type="button" className="mt-2 text-left text-sm font-medium text-slate-600" onClick={() => dispatch(logout())}>
                   Logout
                 </button>

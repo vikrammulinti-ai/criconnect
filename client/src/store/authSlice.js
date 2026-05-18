@@ -52,7 +52,19 @@ const authSlice = createSlice({
       .addCase(loginUser.pending, (s) => { s.loading = true; s.error = null; })
       .addCase(loginUser.fulfilled, (s, a) => { s.loading = false; s.user = a.payload; })
       .addCase(loginUser.rejected, (s, a) => { s.loading = false; s.error = a.payload; })
-      .addCase(registerUser.fulfilled, (s, a) => { s.user = a.payload; })
+      .addCase(registerUser.pending, (s) => {
+        s.loading = true;
+        s.error = null;
+      })
+      .addCase(registerUser.fulfilled, (s, a) => {
+        s.loading = false;
+        s.user = a.payload;
+        s.error = null;
+      })
+      .addCase(registerUser.rejected, (s, a) => {
+        s.loading = false;
+        s.error = a.payload;
+      })
       .addCase(fetchMe.fulfilled, (s, a) => {
         s.profile = a.payload.playerProfile;
         s.user = { ...s.user, ...a.payload.user };

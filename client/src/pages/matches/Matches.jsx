@@ -31,7 +31,7 @@ export default function Matches() {
         title="Fixtures & live scores"
         subtitle="Every ball, every wicket — synced in real time."
         action={
-          <Link to="/register" className="btn-primary text-sm">
+          <Link to="/matches/new" className="btn-primary text-sm">
             <Plus className="h-4 w-4" /> New match
           </Link>
         }

@@ -70,6 +70,11 @@ export default function MatchDetails() {
               <p className="mt-3 text-xs text-slate-500">Scan for check-in</p>
             </article>
           )}
+          {canScore && match.status === 'scheduled' && (
+            <Link to={`/matches/${id}/start`} className="btn-primary flex w-full justify-center py-3">
+              <Swords className="h-4 w-4" /> Start match
+            </Link>
+          )}
           {canScore && match.status === 'live' && (
             <Link to={`/matches/${id}/score`} className="btn-primary flex w-full justify-center py-3">
               <Swords className="h-4 w-4" /> Scoring panel

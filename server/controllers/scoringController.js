@@ -201,8 +201,9 @@ export const completeMatch = asyncHandler(async (req, res) => {
 
   if (match.tournament && match.winner) {
     const tournament = await Tournament.findById(match.tournament);
-    const loser = match.teamA._id.equals(match.winner) ? match.teamB._id : match.teamA._id;
-    updatePointsAfterMatch(tournament, match.winner, loser, match.innings);
+    const winId = match.winner._id || match.winner;
+    const loser = match.teamA._id.equals(winId) ? match.teamB._id : match.teamA._id;
+    updatePointsAfterMatch(tournament, winId, loser, match.innings);
     await tournament.save();
   }
 

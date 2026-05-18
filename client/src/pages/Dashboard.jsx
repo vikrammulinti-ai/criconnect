@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, useId } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   BarChart3,
@@ -23,6 +23,8 @@ const QUICK = [
 ];
 
 export default function Dashboard() {
+  const chartGradId = useId().replace(/:/g, '');
+  const navigate = useNavigate();
   const { user } = useSelector((s) => s.auth);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +75,7 @@ export default function Dashboard() {
             label={q.label}
             value="→"
             accent={q.accent}
-            onClick={() => { window.location.assign(q.to); }}
+            onClick={() => navigate(q.to)}
           />
         ))}
       </div>
@@ -97,9 +99,9 @@ export default function Dashboard() {
                     <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }} />
-                    <Bar dataKey="value" fill="url(#barGrad)" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="value" fill={`url(#${chartGradId})`} radius={[8, 8, 0, 0]} />
                     <defs>
-                      <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                      <linearGradient id={chartGradId} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#34d399" />
                         <stop offset="100%" stopColor="#059669" />
                       </linearGradient>

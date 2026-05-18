@@ -41,8 +41,10 @@ export const addTeamToTournament = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error('Tournament not found');
   }
-  if (!tournament.teams.includes(teamId)) tournament.teams.push(teamId);
-  tournament.pointsTable.push({ team: teamId });
+  const already = tournament.teams.some((t) => t.toString() === teamId.toString());
+  if (!already) tournament.teams.push(teamId);
+  const hasRow = tournament.pointsTable.some((row) => row.team.toString() === teamId.toString());
+  if (!hasRow) tournament.pointsTable.push({ team: teamId });
   await tournament.save();
   res.json({ success: true, tournament });
 });

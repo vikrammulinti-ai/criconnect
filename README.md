@@ -11,7 +11,10 @@ npm run install:all
 # Copy server/.env.example → server/.env and set MONGO_URI + JWT_SECRET
 
 npm run dev          # API :5000 + UI :5173
+npm run seed         # optional: demo users, teams, tournament, match (MongoDB must be running)
 ```
+
+- Demo logins after seed: `organizer@criconnect.com` / `demo123`, `scorer@criconnect.com` / `demo123`
 
 - API health: http://localhost:5000/api/health  
 - Swagger: http://localhost:5000/api/docs  
@@ -23,7 +26,7 @@ criconnect/
 ├── client/                 # React + Vite + Tailwind + Redux + Socket.IO client
 │   └── src/
 │       ├── components/     # UI (common, cards, scoring, layout)
-│       ├── pages/          # Routes (auth, matches, teams, tournaments, …)
+│       ├── pages/          # Route screens (auth/, matches/, teams/, …)
 │       ├── store/          # Redux (auth slice)
 │       ├── services/       # Axios API
 │       └── socket/         # Real-time match rooms
@@ -34,7 +37,9 @@ criconnect/
 │   ├── routes/
 │   ├── utils/              # Stats, NRR, AI summary, QR
 │   ├── sockets/            # Live score broadcast
-│   └── docs/               # Swagger
+│   ├── docs/               # Swagger
+│   ├── seed.js             # Dev/demo database seed
+│   └── server.js           # HTTP + Socket.IO entry
 └── package.json            # Root scripts (concurrent dev)
 ```
 

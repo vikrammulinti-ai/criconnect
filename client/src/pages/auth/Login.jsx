@@ -24,21 +24,26 @@ export default function Login() {
           <h1 className="mt-8 font-display text-5xl leading-none">WELCOME BACK</h1>
           <p className="mt-4 max-w-sm text-slate-300">Score matches, manage tournaments, and follow your cricket world.</p>
         </div>
-        <p className="text-xs text-slate-500">Trusted by college leagues & gully tournaments</p>
+        <p className="text-xs text-slate-500">Demo: organizer@criconnect.com / demo123</p>
       </aside>
 
       <div className="flex items-center justify-center lg:pl-12">
         <form onSubmit={submit} className="glass-light w-full max-w-md rounded-3xl p-8 shadow-xl">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Sign in</p>
           <h2 className="mt-2 text-2xl font-bold text-slate-900">Enter your account</h2>
+          <p className="mt-1 text-sm text-slate-500">Use your registered email and password.</p>
+
           <div className="mt-8 space-y-5">
             <label className="block">
-              <span className="label">Email</span>
+              <span className="label">Email address</span>
               <span className="relative mt-1 flex">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   className="input pl-10"
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="you@college.edu"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   required
@@ -52,6 +57,9 @@ export default function Login() {
                 <input
                   className="input pl-10"
                   type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   required
