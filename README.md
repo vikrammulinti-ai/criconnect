@@ -2,6 +2,22 @@
 
 **MERN stack** cricket platform for gully, college, and local tournaments — live scoring, stats, social feed, recruitment, auctions, and analytics.
 
+## Documentation (capstone foundation)
+
+Full planning and report documents live in **[`docs/`](./docs/README.md)**:
+
+| Doc | Topic |
+|-----|-------|
+| [Problem statement](./docs/01-problem-statement.md) | Objectives, scope, success criteria |
+| [Literature survey](./docs/02-literature-survey.md) | Gap analysis vs existing apps |
+| [Personas & use cases](./docs/03-user-personas-and-use-cases.md) | Actors, UML, detailed flows |
+| [System architecture](./docs/04-system-architecture.md) | Layers, sequences, deployment |
+| [Database schema](./docs/05-database-schema.md) | ER diagram, collections |
+| [SRS](./docs/06-srs-functional-requirements.md) | Functional & non-functional requirements |
+| [UI screen mapping](./docs/07-ui-screen-mapping.md) | Figma ↔ React routes |
+| [Project report (IEEE)](./docs/08-project-report.md) | Full capstone report draft |
+| [Viva demo script](./docs/09-viva-demo-script.md) | 15-minute presentation flow |
+
 ## Quick start
 
 ```bash
