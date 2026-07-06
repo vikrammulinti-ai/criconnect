@@ -4,10 +4,12 @@ import { Briefcase, MapPin } from 'lucide-react';
 import api from '../../services/api';
 import Loader from '../../components/common/Loader';
 import SectionTitle from '../../components/ui/SectionTitle';
+import Alert from '../../components/ui/Alert';
 
 export default function Recruitment() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     api.get('/recruitment').then(({ data }) => setPosts(data.posts || [])).finally(() => setLoading(false));
@@ -16,9 +18,12 @@ export default function Recruitment() {
   const apply = async (postId) => {
     try {
       await api.post(`/recruitment/${postId}/apply`, { message: 'Interested — available for trial.' });
-      alert('Application sent!');
+      setNotice({ type: 'success', message: 'Application sent!' });
     } catch (err) {
-      alert(err.response?.data?.message || 'Could not apply. Sign in as a player or try again.');
+      setNotice({
+        type: 'error',
+        message: err.response?.data?.message || 'Could not apply. Sign in as a player or try again.',
+      });
     }
   };
 
@@ -30,6 +35,11 @@ export default function Recruitment() {
         subtitle="Fast bowlers, keepers, coaches — apply in one tap."
         action={<Link to="/recruitment/new" className="btn-primary text-sm">Post opening</Link>}
       />
+      {notice && (
+        <div className="mb-6">
+          <Alert type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+        </div>
+      )}
       {loading ? (
         <Loader />
       ) : (

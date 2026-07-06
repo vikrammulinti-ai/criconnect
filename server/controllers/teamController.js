@@ -1,5 +1,6 @@
 import asyncHandler from 'express-async-handler';
 import Team from '../models/Team.js';
+import PlayerProfile from '../models/PlayerProfile.js';
 import generateQRDataUrl from '../utils/generateQRCode.js';
 
 export const createTeam = asyncHandler(async (req, res) => {
@@ -53,7 +54,14 @@ export const addPlayerToTeam = asyncHandler(async (req, res) => {
     throw new Error('Team not found');
   }
   const exists = team.players.some((p) => p.toString() === playerId?.toString());
-  if (!exists) team.players.push(playerId);
-  await team.save();
+  if (!exists) {
+    team.players.push(playerId);
+    await team.save();
+    const profile = await PlayerProfile.findById(playerId);
+    if (profile && !profile.teams.some((t) => t.toString() === team._id.toString())) {
+      profile.teams.push(team._id);
+      await profile.save();
+    }
+  }
   res.json({ success: true, team });
 });

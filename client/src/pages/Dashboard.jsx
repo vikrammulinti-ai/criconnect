@@ -54,9 +54,9 @@ export default function Dashboard() {
 
   return (
     <section>
-      <header className="relative overflow-hidden rounded-3xl mesh-dark grid-pattern px-8 py-10 text-white">
+      <header className="relative overflow-hidden rounded-3xl mesh-dark grid-pattern px-6 py-8 text-white sm:px-8 sm:py-10">
         <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Control center</p>
-        <h1 className="mt-2 font-display text-4xl md:text-5xl">HEY, {user?.name?.split(' ')[0]?.toUpperCase()}</h1>
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl md:text-5xl">HEY, {user?.name?.split(' ')[0]?.toUpperCase()}</h1>
         <p className="mt-2 capitalize text-slate-300">
           Signed in as <span className="font-semibold text-white">{user?.role}</span>
         </p>

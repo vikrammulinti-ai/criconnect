@@ -119,4 +119,3 @@ Use the prompt from your planning doc in Figma AI — all screens (landing, dash
 ## License
 
 MIT — capstone / portfolio use.
-# criconnect

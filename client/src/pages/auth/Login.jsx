@@ -27,11 +27,14 @@ export default function Login() {
         <p className="text-xs text-slate-500">Demo: organizer@criconnect.com / demo123</p>
       </aside>
 
-      <div className="flex items-center justify-center lg:pl-12">
-        <form onSubmit={submit} className="glass-light w-full max-w-md rounded-3xl p-8 shadow-xl">
+      <div className="flex items-center justify-center px-4 lg:pl-12">
+        <form onSubmit={submit} className="glass-light w-full max-w-md rounded-3xl p-6 shadow-xl sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Sign in</p>
           <h2 className="mt-2 text-2xl font-bold text-slate-900">Enter your account</h2>
           <p className="mt-1 text-sm text-slate-500">Use your registered email and password.</p>
+          <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600 lg:hidden">
+            Demo: organizer@criconnect.com / demo123
+          </p>
 
           <div className="mt-8 space-y-5">
             <label className="block">

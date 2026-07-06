@@ -13,14 +13,21 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 
   body {
     font-family: var(--font-sans);
-    @apply bg-[#f4f6f9] text-slate-800 antialiased;
+    @apply min-h-screen overflow-x-hidden bg-[#f4f6f9] text-slate-800 antialiased;
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.12), transparent),
       radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.06), transparent 40%);
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
   }
 
   ::selection {
@@ -103,7 +110,15 @@
   }
 
   .section-title {
-    @apply font-display text-3xl tracking-wide text-slate-900 md:text-4xl;
+    @apply font-display text-2xl tracking-wide text-slate-900 sm:text-3xl md:text-4xl;
+  }
+
+  .table-responsive {
+    @apply -mx-2 overflow-x-auto px-2 sm:mx-0 sm:px-0;
+  }
+
+  .table-responsive table {
+    @apply min-w-[32rem] w-full;
   }
 
   .live-pulse {

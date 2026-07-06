@@ -6,6 +6,7 @@ import Tournament from '../models/Tournament.js';
 import { applyBallToCareer, finalizeMatchStats, getMvpForMatch } from '../utils/calculateStats.js';
 import updatePointsAfterMatch from '../utils/calculatePointsTable.js';
 import generateMatchSummary from '../utils/generateAISummary.js';
+import { idStr } from '../utils/id.js';
 
 const ensureBatter = (innings, playerId) => {
   let b = innings.batters.find((x) => x.player?.toString() === playerId?.toString());
@@ -165,8 +166,8 @@ export const endInnings = asyncHandler(async (req, res) => {
   innings.isCompleted = true;
 
   if (match.currentInningsIndex === 0) {
-    const battingTeam = innings.team;
-    const nextTeam = match.teamA._id.equals(battingTeam) ? match.teamB._id : match.teamA._id;
+    const battingTeam = idStr(innings.team);
+    const nextTeam = idStr(match.teamA) === battingTeam ? match.teamB._id : match.teamA._id;
     match.innings.push({ team: nextTeam, batters: [], bowlers: [] });
     match.currentInningsIndex = 1;
     match.status = 'innings_break';
@@ -202,7 +203,7 @@ export const completeMatch = asyncHandler(async (req, res) => {
   if (match.tournament && match.winner) {
     const tournament = await Tournament.findById(match.tournament);
     const winId = match.winner._id || match.winner;
-    const loser = match.teamA._id.equals(winId) ? match.teamB._id : match.teamA._id;
+    const loser = idStr(match.teamA) === idStr(winId) ? match.teamB._id : match.teamA._id;
     updatePointsAfterMatch(tournament, winId, loser, match.innings);
     await tournament.save();
   }

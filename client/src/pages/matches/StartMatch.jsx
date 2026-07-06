@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';
+import { idStr } from '../../utils/id';
 import Loader from '../../components/common/Loader';
 import SectionTitle from '../../components/ui/SectionTitle';
-
-const idStr = (v) => (v && typeof v === 'object' && v._id ? v._id : v)?.toString?.() ?? '';
 
 export default function StartMatch() {
   const { id } = useParams();

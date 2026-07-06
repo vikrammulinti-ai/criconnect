@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, Radio, Video } from 'lucide-react';
+import { idStr } from '../../utils/id';
 import TeamAvatar from '../ui/TeamAvatar';
 
 export default function MatchCard({ match }) {
@@ -7,8 +8,8 @@ export default function MatchCard({ match }) {
   const teamA = match.teamA;
   const teamB = match.teamB;
   const inn = match.innings?.[match.currentInningsIndex];
-  const teamAId = teamA?._id?.toString?.() || teamA?._id;
-  const battingId = inn?.team?.toString?.() || inn?.team;
+  const teamAId = idStr(teamA);
+  const battingId = idStr(inn?.team);
   const showScoreA = inn && teamAId === battingId;
   const showScoreB = inn && !showScoreA;
 

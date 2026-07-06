@@ -2,6 +2,7 @@ import asyncHandler from 'express-async-handler';
 import Match from '../models/Match.js';
 import Tournament from '../models/Tournament.js';
 import generateQRDataUrl from '../utils/generateQRCode.js';
+import { idStr } from '../utils/id.js';
 
 export const createMatch = asyncHandler(async (req, res) => {
   const match = await Match.create(req.body);
@@ -46,7 +47,7 @@ export const startMatch = asyncHandler(async (req, res) => {
   const battingFirst =
     tossDecision === 'bat'
       ? tossWinner
-      : match.teamA._id.equals(tossWinner)
+      : idStr(match.teamA) === idStr(tossWinner)
         ? match.teamB._id
         : match.teamA._id;
   match.tossWinner = tossWinner;

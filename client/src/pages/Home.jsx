@@ -47,7 +47,7 @@ export default function Home() {
           <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-300">
             <Zap className="h-3.5 w-3.5" /> Your complete cricket ecosystem
           </p>
-          <h1 className="mt-6 font-display text-5xl leading-[0.95] sm:text-6xl md:text-7xl">
+          <h1 className="mt-6 font-display text-4xl leading-[0.95] sm:text-5xl md:text-6xl lg:text-7xl">
             EVERY MATCH.
             <br />
             <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-amber-300 bg-clip-text text-transparent">
@@ -57,12 +57,12 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
             Run college tournaments, score gully games, recruit players, and build a cricket community — one premium platform.
           </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link to="/register" className="btn-primary shine px-8 py-3 text-base">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+            <Link to="/register" className="btn-primary shine px-8 py-3 text-base text-center">
               Start scoring <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/matches" className="btn-ghost-light px-8 py-3 text-base">Watch live</Link>
-            <Link to="/tournaments" className="btn-ghost-light px-8 py-3 text-base">Explore leagues</Link>
+            <Link to="/matches" className="btn-ghost-light px-8 py-3 text-base text-center">Watch live</Link>
+            <Link to="/tournaments" className="btn-ghost-light px-8 py-3 text-base text-center">Explore leagues</Link>
           </div>
         </div>
 

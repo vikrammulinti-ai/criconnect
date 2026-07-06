@@ -30,7 +30,7 @@ export default function PlayerDetails() {
           {player.user?.name?.[0]}
         </span>
         <div>
-          <h1 className="font-display text-4xl text-slate-900">{player.user?.name}</h1>
+          <h1 className="font-display text-3xl text-slate-900 sm:text-4xl">{player.user?.name}</h1>
           <p className="capitalize text-emerald-600">{player.playingRole}</p>
           <p className="text-sm text-slate-500">{player.user?.college}</p>
           {player.isVerified && <span className="badge mt-2 bg-emerald-500/10 text-emerald-700">Verified player</span>}

@@ -33,8 +33,8 @@ export default function Navbar() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-500/30 transition group-hover:scale-105">
             <Trophy className="h-5 w-5" />
           </span>
-          <span>
-            <span className="block font-display text-2xl leading-none tracking-wide text-slate-900">CricConnect</span>
+          <span className="hidden min-w-0 sm:block">
+            <span className="block font-display text-xl leading-none tracking-wide text-slate-900 sm:text-2xl">CricConnect</span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-emerald-600">Live Cricket</span>
           </span>
         </Link>

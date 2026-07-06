@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import api from '../../services/api';
+import { idStr } from '../../utils/id';
 import Loader from '../../components/common/Loader';
 import TeamAvatar from '../../components/ui/TeamAvatar';
 
-export default function TournamentDetails() {
-  const { id } = useParams();
+function TournamentDetailsPanel({ tournamentId }) {
   const [tournament, setTournament] = useState(null);
   const [points, setPoints] = useState([]);
   const [analytics, setAnalytics] = useState(null);
@@ -14,26 +14,46 @@ export default function TournamentDetails() {
   const [addTeamId, setAddTeamId] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const load = () =>
-    Promise.all([
-      api.get(`/tournaments/${id}`),
-      api.get(`/tournaments/${id}/points-table`),
-      api.get(`/analytics/tournament/${id}`),
+  const load = useCallback(async () => {
+    const [t, p, a, teams] = await Promise.all([
+      api.get(`/tournaments/${tournamentId}`),
+      api.get(`/tournaments/${tournamentId}/points-table`),
+      api.get(`/analytics/tournament/${tournamentId}`),
       api.get('/teams'),
-    ]).then(([t, p, a, teams]) => {
-      setTournament(t.data.tournament);
-      setPoints(p.data.pointsTable || []);
-      setAnalytics(a.data);
-      setAllTeams(teams.data.teams || []);
-    });
+    ]);
+    setTournament(t.data.tournament);
+    setPoints(p.data.pointsTable || []);
+    setAnalytics(a.data);
+    setAllTeams(teams.data.teams || []);
+  }, [tournamentId]);
 
   useEffect(() => {
-    load().finally(() => setLoading(false));
-  }, [id]);
+    let cancelled = false;
+    Promise.all([
+      api.get(`/tournaments/${tournamentId}`),
+      api.get(`/tournaments/${tournamentId}/points-table`),
+      api.get(`/analytics/tournament/${tournamentId}`),
+      api.get('/teams'),
+    ])
+      .then(([t, p, a, teams]) => {
+        if (cancelled) return;
+        setTournament(t.data.tournament);
+        setPoints(p.data.pointsTable || []);
+        setAnalytics(a.data);
+        setAllTeams(teams.data.teams || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tournamentId]);
 
   const registerTeam = async () => {
     if (!addTeamId) return;
-    await api.post(`/tournaments/${id}/add-team`, { teamId: addTeamId });
+    await api.post(`/tournaments/${tournamentId}/add-team`, { teamId: addTeamId });
     setAddTeamId('');
     await load();
   };
@@ -41,19 +61,19 @@ export default function TournamentDetails() {
   if (loading) return <Loader />;
   if (!tournament) return <p>Not found</p>;
 
-  const registered = new Set((tournament.teams || []).map((t) => t._id || t));
+  const registered = new Set((tournament.teams || []).map(idStr));
 
   return (
     <section className="space-y-8">
-      <header className="card bg-gradient-to-r from-emerald-600 to-emerald-800 p-8 text-white">
+      <header className="card bg-gradient-to-r from-emerald-600 to-emerald-800 p-6 text-white sm:p-8">
         <span className="badge-gold bg-white/20 text-white">{tournament.format}</span>
-        <h1 className="mt-2 font-display text-4xl">{tournament.name}</h1>
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl">{tournament.name}</h1>
         <p className="mt-2 text-emerald-100">{tournament.venue} · {tournament.status}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to={`/matches/new?tournament=${id}`} className="btn-primary bg-white text-emerald-800 hover:bg-emerald-50">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Link to={`/matches/new?tournament=${tournamentId}`} className="btn-primary bg-white text-emerald-800 hover:bg-emerald-50">
             <Plus className="h-4 w-4" /> Schedule match
           </Link>
-          <Link to={`/tournaments/${id}/auction`} className="btn-ghost-light">Auction room</Link>
+          <Link to={`/tournaments/${tournamentId}/auction`} className="btn-ghost-light">Auction room</Link>
         </div>
       </header>
 
@@ -69,39 +89,45 @@ export default function TournamentDetails() {
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap gap-2">
-          <select className="input max-w-xs" value={addTeamId} onChange={(e) => setAddTeamId(e.target.value)}>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <select className="input w-full sm:max-w-xs" value={addTeamId} onChange={(e) => setAddTeamId(e.target.value)}>
             <option value="">Add team…</option>
-            {allTeams.filter((t) => !registered.has(t._id)).map((t) => (
+            {allTeams.filter((t) => !registered.has(idStr(t))).map((t) => (
               <option key={t._id} value={t._id}>{t.name}</option>
             ))}
           </select>
-          <button type="button" className="btn-secondary" onClick={registerTeam}>Add</button>
+          <button type="button" className="btn-secondary w-full sm:w-auto" onClick={registerTeam}>Add</button>
         </div>
       </section>
 
-      <section className="card overflow-x-auto">
+      <section className="card">
         <h2 className="mb-4 font-semibold">Points table</h2>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-slate-500">
-              <th className="py-2">Team</th>
-              <th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((row) => (
-              <tr key={row.team?._id || row.team} className="border-b">
-                <td className="py-2 font-medium">{row.team?.name || 'Team'}</td>
-                <td>{row.played}</td>
-                <td>{row.won}</td>
-                <td>{row.lost}</td>
-                <td>{row.points}</td>
-                <td>{row.nrr?.toFixed?.(3) ?? row.nrr}</td>
+        <div className="table-responsive">
+          <table>
+            <thead>
+              <tr className="border-b text-left text-slate-500">
+                <th className="py-2 pr-4">Team</th>
+                <th className="px-2">P</th>
+                <th className="px-2">W</th>
+                <th className="px-2">L</th>
+                <th className="px-2">Pts</th>
+                <th className="pl-2">NRR</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {points.map((row) => (
+                <tr key={idStr(row.team)} className="border-b">
+                  <td className="py-2 pr-4 font-medium">{row.team?.name || 'Team'}</td>
+                  <td className="px-2">{row.played}</td>
+                  <td className="px-2">{row.won}</td>
+                  <td className="px-2">{row.lost}</td>
+                  <td className="px-2">{row.points}</td>
+                  <td className="pl-2">{row.nrr?.toFixed?.(3) ?? row.nrr}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {analytics && (
@@ -126,4 +152,9 @@ export default function TournamentDetails() {
       )}
     </section>
   );
+}
+
+export default function TournamentDetails() {
+  const { id } = useParams();
+  return <TournamentDetailsPanel key={id} tournamentId={id} />;
 }

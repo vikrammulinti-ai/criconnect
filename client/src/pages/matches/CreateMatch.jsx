@@ -24,10 +24,6 @@ export default function CreateMatch() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setForm((f) => ({ ...f, tournament: tournamentFromUrl }));
-  }, [tournamentFromUrl]);
-
-  useEffect(() => {
     Promise.all([api.get('/teams'), api.get('/tournaments')])
       .then(([t, tr]) => {
         setTeams(t.data.teams || []);

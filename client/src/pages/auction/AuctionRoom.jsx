@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../../services/api';
 import Loader from '../../components/common/Loader';
+import SectionTitle from '../../components/ui/SectionTitle';
 
 export default function AuctionRoom() {
   const { id } = useParams();
@@ -17,9 +18,8 @@ export default function AuctionRoom() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold">{auction.name}</h1>
-      <p className="text-slate-600 capitalize">Status: {auction.status}</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <SectionTitle eyebrow="Auction" title={auction.name} subtitle={`Status: ${auction.status}`} />
+      <div className="grid gap-4 sm:grid-cols-2">
         {auction.lots?.map((lot, i) => (
           <article key={lot.player?._id || i} className="card">
             <p className="font-semibold">{lot.player?.user?.name || 'Player'}</p>

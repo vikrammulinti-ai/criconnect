@@ -36,13 +36,13 @@ export default function Matches() {
           </Link>
         }
       />
-      <div className="mb-8 flex flex-wrap gap-2">
+      <div className="mb-8 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => { setLoading(true); setFilter(t.id); }}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
               filter === t.id ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/25' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-emerald-200'
             }`}
           >

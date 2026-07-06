@@ -20,7 +20,7 @@ export default function ScoreBoard({ match }) {
             {match?.tournament?.name || 'Match center'}
           </p>
         </div>
-        <p className="font-display text-2xl text-emerald-300">{overs} OV</p>
+        <p className="font-display text-xl text-emerald-300 sm:text-2xl">{overs} OV</p>
       </header>
 
       <div className="relative mt-8 grid gap-6 md:grid-cols-[1fr_auto_1fr] md:items-center">
@@ -43,8 +43,8 @@ export default function ScoreBoard({ match }) {
 
       {inn && (
         <p className="relative mt-8 text-center">
-          <span className="font-display text-7xl leading-none md:text-8xl">{inn.runs}</span>
-          <span className="text-4xl text-slate-400">/{inn.wickets}</span>
+          <span className="font-display text-5xl leading-none sm:text-6xl md:text-7xl lg:text-8xl">{inn.runs}</span>
+          <span className="text-2xl text-slate-400 sm:text-3xl md:text-4xl">/{inn.wickets}</span>
         </p>
       )}
 

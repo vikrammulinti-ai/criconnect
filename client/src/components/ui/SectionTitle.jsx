@@ -1,7 +1,7 @@
 export default function SectionTitle({ eyebrow, title, subtitle, action, dark = false }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 flex-1">
         {eyebrow && (
           <p className={`text-xs font-bold uppercase tracking-[0.2em] ${dark ? 'text-emerald-300' : 'text-emerald-600'}`}>
             {eyebrow}
@@ -14,7 +14,7 @@ export default function SectionTitle({ eyebrow, title, subtitle, action, dark = 
           </p>
         )}
       </div>
-      {action}
+      {action && <div className="shrink-0 w-full sm:w-auto">{action}</div>}
     </header>
   );
 }
