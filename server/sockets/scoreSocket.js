@@ -11,6 +11,10 @@ const registerScoreSocket = (io) => {
     socket.on('join:auction', (auctionId) => {
       socket.join(`auction:${auctionId}`);
     });
+
+    socket.on('leave:auction', (auctionId) => {
+      socket.leave(`auction:${auctionId}`);
+    });
   });
 };
 

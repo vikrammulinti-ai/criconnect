@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Newspaper, QrCode, Swords } from 'lucide-react';
+import { Newspaper, QrCode, Swords, Video } from 'lucide-react';
 import api from '../../services/api';
 import { getSocket, joinMatchRoom } from '../../socket/socket';
 import ScoreBoard from '../../components/scoring/ScoreBoard';
@@ -14,6 +14,8 @@ export default function MatchDetails() {
   const [match, setMatch] = useState(null);
   const [commentary, setCommentary] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [streamUrl, setStreamUrl] = useState('');
+  const [editingStream, setEditingStream] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -22,6 +24,7 @@ export default function MatchDetails() {
         api.get(`/scoring/${id}/commentary`),
       ]);
       setMatch(m.match);
+      setStreamUrl(m.match?.liveStreamUrl || '');
       setCommentary(c.commentary || []);
       setLoading(false);
     };
@@ -30,7 +33,7 @@ export default function MatchDetails() {
     const socket = getSocket();
     if (!socket.connected) socket.connect();
     socket.on('score:update', ({ match: updated, ball }) => {
-      setMatch(updated);
+      if (updated) setMatch(updated);
       if (ball?.commentary) setCommentary((prev) => [{ id: ball._id, text: ball.commentary }, ...prev]);
     });
     socket.on('match:complete', ({ match: updated }) => setMatch(updated));
@@ -39,6 +42,12 @@ export default function MatchDetails() {
       socket.off('match:complete');
     };
   }, [id]);
+
+  const saveStream = async () => {
+    const { data } = await api.put(`/matches/${id}/stream`, { url: streamUrl, platform: 'youtube' });
+    setMatch(data.match);
+    setEditingStream(false);
+  };
 
   if (loading) return <Loader label="Loading match center…" />;
   if (!match) return <p className="text-center text-slate-500">Match not found</p>;
@@ -61,6 +70,27 @@ export default function MatchDetails() {
                 <h3 className="font-semibold">AI match summary</h3>
               </header>
               <p className="mt-3 text-sm leading-relaxed text-slate-700">{match.aiSummary}</p>
+            </article>
+          )}
+          {canScore && (
+            <article className="card">
+              <header className="flex items-center gap-2 text-slate-700">
+                <Video className="h-5 w-5" />
+                <h3 className="font-semibold">Live stream</h3>
+              </header>
+              {editingStream ? (
+                <div className="mt-3 space-y-2">
+                  <input className="input text-sm" value={streamUrl} onChange={(e) => setStreamUrl(e.target.value)} placeholder="YouTube URL" />
+                  <div className="flex gap-2">
+                    <button type="button" className="btn-primary flex-1 text-sm" onClick={saveStream}>Save</button>
+                    <button type="button" className="btn-secondary text-sm" onClick={() => setEditingStream(false)}>Cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" className="btn-secondary mt-3 w-full text-sm" onClick={() => setEditingStream(true)}>
+                  {match.liveStreamUrl ? 'Edit stream link' : 'Add stream link'}
+                </button>
+              )}
             </article>
           )}
           {match.qrCode && (

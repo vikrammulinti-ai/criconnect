@@ -53,6 +53,12 @@ function LiveScoringPanel({ matchId }) {
     navigate(`/matches/${matchId}`);
   };
 
+  const undoLast = async () => {
+    const { data } = await api.put(`/scoring/${matchId}/undo`);
+    setMatch(data.match);
+    await refresh();
+  };
+
   if (loading) return <Loader />;
 
   return (
@@ -60,7 +66,10 @@ function LiveScoringPanel({ matchId }) {
       <div className="min-w-0 space-y-4">
         <ScoreBoard match={match} />
         <BallControls onBall={recordBall} disabled={match?.status !== 'live'} />
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button type="button" className="btn-secondary flex-1" onClick={undoLast} disabled={match?.status !== 'live'}>
+            Undo last ball
+          </button>
           <button type="button" className="btn-secondary flex-1" onClick={endInnings}>
             End innings
           </button>

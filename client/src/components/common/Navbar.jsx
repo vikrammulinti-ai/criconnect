@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Bell, Menu, Trophy, User, X, Zap } from 'lucide-react';
+import api from '../../services/api';
 import { logout } from '../../store/authSlice';
 
 const NAV = [
@@ -18,6 +19,24 @@ export default function Navbar() {
   const { user } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!user?.token) return;
+    let cancelled = false;
+    api.get('/notifications/unread-count')
+      .then(({ data }) => {
+        if (!cancelled) setUnread(data.count || 0);
+      })
+      .catch(() => {
+        if (!cancelled) setUnread(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.token]);
+
+  const displayUnread = user?.token ? unread : 0;
 
   const linkClass = ({ isActive }) =>
     `relative px-1 py-2 text-sm font-medium transition ${
@@ -50,23 +69,19 @@ export default function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
             <>
-              <Link
-                to="/profile"
-                className="hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex"
-                title="My profile"
-              >
+              <Link to="/profile" className="hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex" title="My profile">
                 <User className="h-5 w-5" />
               </Link>
-              <Link
-                to="/notifications"
-                className="relative hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex"
-              >
+              <Link to="/notifications" className="relative hidden rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-600 sm:flex">
                 <Bell className="h-5 w-5" />
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
+                {displayUnread > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    {displayUnread > 9 ? '9+' : displayUnread}
+                  </span>
+                )}
               </Link>
               <Link to="/dashboard" className="btn-primary hidden text-sm sm:inline-flex">
-                <Zap className="h-4 w-4" />
-                Dashboard
+                <Zap className="h-4 w-4" /> Dashboard
               </Link>
               <button type="button" onClick={() => dispatch(logout())} className="btn-secondary hidden text-sm sm:inline-flex">
                 Logout
@@ -78,12 +93,7 @@ export default function Navbar() {
               <Link to="/register" className="btn-primary text-sm">Get started</Link>
             </>
           )}
-          <button
-            type="button"
-            className="rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 lg:hidden"
-            onClick={() => setOpen(!open)}
-            aria-label="Menu"
-          >
+          <button type="button" className="rounded-xl p-2.5 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
@@ -101,6 +111,7 @@ export default function Navbar() {
               <>
                 <NavLink to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</NavLink>
                 <NavLink to="/profile" className={linkClass} onClick={() => setOpen(false)}>Profile</NavLink>
+                <NavLink to="/notifications" className={linkClass} onClick={() => setOpen(false)}>Notifications {displayUnread > 0 && `(${displayUnread})`}</NavLink>
                 <button type="button" className="mt-2 text-left text-sm font-medium text-slate-600" onClick={() => dispatch(logout())}>
                   Logout
                 </button>

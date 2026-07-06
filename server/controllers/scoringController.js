@@ -3,7 +3,7 @@ import Match from '../models/Match.js';
 import Ball from '../models/Ball.js';
 import PlayerProfile from '../models/PlayerProfile.js';
 import Tournament from '../models/Tournament.js';
-import { applyBallToCareer, finalizeMatchStats, getMvpForMatch } from '../utils/calculateStats.js';
+import { applyBallToCareer, reverseBallFromCareer, finalizeMatchStats, getMvpForMatch } from '../utils/calculateStats.js';
 import updatePointsAfterMatch from '../utils/calculatePointsTable.js';
 import generateMatchSummary from '../utils/generateAISummary.js';
 import { idStr } from '../utils/id.js';
@@ -157,7 +157,90 @@ export const getCommentary = asyncHandler(async (req, res) => {
 });
 
 export const undoLastBall = asyncHandler(async (req, res) => {
-  res.status(501).json({ success: false, message: 'Undo coming soon — snapshot innings before each ball in production' });
+  const match = await Match.findById(req.params.matchId).populate('striker nonStriker currentBowler');
+  if (!match || match.status !== 'live') {
+    res.status(400);
+    throw new Error('Match is not live');
+  }
+
+  const ball = await Ball.findOne({ match: match._id }).sort('-createdAt');
+  if (!ball) {
+    res.status(400);
+    throw new Error('No ball to undo');
+  }
+
+  if (ball.inningsIndex !== match.currentInningsIndex) {
+    res.status(400);
+    throw new Error('Can only undo the latest ball in the current innings');
+  }
+
+  const innings = match.innings[match.currentInningsIndex];
+  const extraType = ball.extraType;
+  const legalBall = ball.legalBall;
+  const totalRuns = ball.runs + (ball.extraRuns || 0);
+
+  innings.runs = Math.max(0, innings.runs - totalRuns);
+
+  if (extraType && innings.extras) {
+    const key = extraType === 'leg_bye' ? 'legByes' : extraType === 'no_ball' ? 'noBalls' : extraType === 'wide' ? 'wides' : 'byes';
+    const deducted = (ball.extraRuns || 0) + (['wide', 'no_ball'].includes(extraType) ? ball.runs : 0);
+    innings.extras[key] = Math.max(0, (innings.extras[key] || 0) - deducted);
+  }
+
+  if (ball.batsman) {
+    const batter = innings.batters.find((x) => idStr(x.player) === idStr(ball.batsman));
+    if (batter && legalBall && !['bye', 'leg_bye'].includes(extraType)) {
+      batter.runs = Math.max(0, batter.runs - ball.runs);
+      batter.balls = Math.max(0, batter.balls - 1);
+      if (ball.runs === 4) batter.fours = Math.max(0, batter.fours - 1);
+      if (ball.runs === 6) batter.sixes = Math.max(0, batter.sixes - 1);
+    }
+  }
+
+  if (ball.bowler) {
+    const bowler = innings.bowlers.find((x) => idStr(x.player) === idStr(ball.bowler));
+    if (bowler) {
+      bowler.runs = Math.max(0, bowler.runs - totalRuns);
+      if (ball.isWicket) bowler.wickets = Math.max(0, bowler.wickets - 1);
+      if (legalBall) {
+        if (innings.balls === 0 && innings.overs > 0) {
+          innings.overs -= 1;
+          innings.balls = 5;
+          bowler.overs = Math.max(0, bowler.overs - 1);
+          const tmp = match.striker;
+          match.striker = match.nonStriker;
+          match.nonStriker = tmp;
+        } else {
+          innings.balls = Math.max(0, innings.balls - 1);
+        }
+      }
+    }
+  }
+
+  if (ball.isWicket) {
+    innings.wickets = Math.max(0, innings.wickets - 1);
+    const outId = ball.dismissedPlayer || ball.batsman;
+    const outBatter = innings.batters.find((x) => idStr(x.player) === idStr(outId));
+    if (outBatter) {
+      outBatter.isOut = false;
+      outBatter.dismissal = undefined;
+    }
+  }
+
+  if (legalBall && !['bye', 'leg_bye'].includes(extraType) && ball.runs % 2 === 1) {
+    const tmp = match.striker;
+    match.striker = match.nonStriker;
+    match.nonStriker = tmp;
+  }
+
+  await reverseBallFromCareer(ball);
+  await ball.deleteOne();
+
+  match.markModified('innings');
+  await match.save();
+
+  req.io?.to(`match:${match._id}`).emit('score:update', { match, undone: true });
+  res.json({ success: true, match });
 });
 
 export const endInnings = asyncHandler(async (req, res) => {

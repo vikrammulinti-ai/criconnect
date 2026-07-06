@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Unauthorized from './pages/auth/Unauthorized';
+import NotFound from './pages/auth/NotFound';
 import Dashboard from './pages/Dashboard';
 import Matches from './pages/matches/Matches';
 import MatchDetails from './pages/matches/MatchDetails';
@@ -23,8 +24,10 @@ import Players from './pages/players/Players';
 import PlayerDetails from './pages/players/PlayerDetails';
 import MyProfile from './pages/player/MyProfile';
 import SocialFeed from './pages/feed/SocialFeed';
+import Highlights from './pages/highlights/Highlights';
 import Recruitment from './pages/recruitment/Recruitment';
 import CreateRecruitment from './pages/recruitment/CreateRecruitment';
+import RecruitmentDetails from './pages/recruitment/RecruitmentDetails';
 import Notifications from './pages/notifications/Notifications';
 import CollegeLeaderboard from './pages/analytics/CollegeLeaderboard';
 import AuctionRoom from './pages/auction/AuctionRoom';
@@ -58,12 +61,15 @@ export default function App() {
             <Route path="players" element={<Players />} />
             <Route path="players/:id" element={<PlayerDetails />} />
             <Route path="feed" element={<ProtectedRoute><SocialFeed /></ProtectedRoute>} />
+            <Route path="highlights" element={<ProtectedRoute><Highlights /></ProtectedRoute>} />
             <Route path="recruitment" element={<Recruitment />} />
             <Route path="recruitment/new" element={<ProtectedRoute roles={organizer}><CreateRecruitment /></ProtectedRoute>} />
+            <Route path="recruitment/:id" element={<ProtectedRoute><RecruitmentDetails /></ProtectedRoute>} />
             <Route path="colleges" element={<CollegeLeaderboard />} />
             <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="profile" element={<ProtectedRoute roles={playerRoles}><MyProfile /></ProtectedRoute>} />
             <Route path="notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </AuthBootstrap>

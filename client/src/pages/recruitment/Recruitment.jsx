@@ -61,6 +61,9 @@ export default function Recruitment() {
               </span>
               <h3 className="mt-4 text-xl font-bold text-slate-900">{p.title}</h3>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{p.description}</p>
+              <Link to={`/recruitment/${p._id}`} className="mt-2 text-sm font-semibold text-emerald-600 hover:underline">
+                View details →
+              </Link>
               {p.location && (
                 <p className="mt-3 flex items-center gap-1 text-xs text-slate-500">
                   <MapPin className="h-3.5 w-3.5" /> {p.location}

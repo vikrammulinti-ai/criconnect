@@ -5,6 +5,7 @@ import PlayerProfile from './models/PlayerProfile.js';
 import Team from './models/Team.js';
 import Tournament from './models/Tournament.js';
 import Match from './models/Match.js';
+import Auction from './models/Auction.js';
 
 const seed = async () => {
   await connectDB();
@@ -14,6 +15,7 @@ const seed = async () => {
     Team.deleteMany(),
     Tournament.deleteMany(),
     Match.deleteMany(),
+    Auction.deleteMany(),
   ]);
 
   const organizer = await User.create({
@@ -122,6 +124,22 @@ const seed = async () => {
     scheduledAt: new Date(),
     oversLimit: 20,
     status: 'scheduled',
+  });
+
+  await Auction.create({
+    tournament: tournament._id,
+    name: `${tournament.name} Player Auction`,
+    status: 'live',
+    teamPurses: [
+      { team: titans._id, purse: 100000, spent: 0 },
+      { team: warriors._id, purse: 100000, spent: 0 },
+    ],
+    lots: players.slice(0, 6).map((p) => ({
+      player: p._id,
+      basePrice: p.auctionBasePrice || 1000,
+      currentBid: 0,
+      status: 'pending',
+    })),
   });
 
   console.log('Seed complete.');

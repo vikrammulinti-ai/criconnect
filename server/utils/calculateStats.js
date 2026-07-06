@@ -52,6 +52,36 @@ export const applyBallToCareer = async (ball, innings) => {
   }
 };
 
+export const reverseBallFromCareer = async (ball) => {
+  if (ball.batsman) {
+    const batsman = await PlayerProfile.findById(ball.batsman);
+    if (batsman && ball.legalBall && !ball.extraType) {
+      batsman.career.runs = Math.max(0, batsman.career.runs - ball.runs);
+      batsman.career.ballsFaced = Math.max(0, batsman.career.ballsFaced - 1);
+      await batsman.save();
+    }
+  }
+
+  if (ball.bowler) {
+    const bowler = await PlayerProfile.findById(ball.bowler);
+    if (bowler && ball.legalBall) {
+      bowler.career.ballsBowled = Math.max(0, bowler.career.ballsBowled - 1);
+      const runsConceded = ball.runs + (ball.extraRuns || 0);
+      bowler.career.runsConceded = Math.max(0, bowler.career.runsConceded - runsConceded);
+      if (ball.isWicket) bowler.career.wickets = Math.max(0, bowler.career.wickets - 1);
+      await bowler.save();
+    }
+  }
+
+  if (ball.isWicket && ball.dismissedPlayer) {
+    const out = await PlayerProfile.findById(ball.dismissedPlayer);
+    if (out) {
+      out.career.innings = Math.max(0, out.career.innings - 1);
+      await out.save();
+    }
+  }
+};
+
 export const finalizeMatchStats = async (match) => {
   const playerIds = new Set();
   match.innings.forEach((inn) => {
@@ -126,4 +156,4 @@ export const getMvpForMatch = (match) => {
   return bestId;
 };
 
-export default { applyBallToCareer, finalizeMatchStats, getMvpForMatch };
+export default { applyBallToCareer, reverseBallFromCareer, finalizeMatchStats, getMvpForMatch };

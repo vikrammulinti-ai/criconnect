@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { useSelector } from 'react-redux';
+import { Gavel, Plus } from 'lucide-react';
 import api from '../../services/api';
 import { idStr } from '../../utils/id';
 import Loader from '../../components/common/Loader';
 import TeamAvatar from '../../components/ui/TeamAvatar';
+import FollowButton from '../../components/ui/FollowButton';
 
 function TournamentDetailsPanel({ tournamentId }) {
+  const { user } = useSelector((s) => s.auth);
   const [tournament, setTournament] = useState(null);
   const [points, setPoints] = useState([]);
   const [analytics, setAnalytics] = useState(null);
@@ -58,6 +61,13 @@ function TournamentDetailsPanel({ tournamentId }) {
     await load();
   };
 
+  const setupAuction = async () => {
+    await api.post(`/auctions/tournament/${tournamentId}/setup`);
+    window.location.href = `/tournaments/${tournamentId}/auction`;
+  };
+
+  const isOrganizer = ['admin', 'organizer'].includes(user?.role);
+
   if (loading) return <Loader />;
   if (!tournament) return <p>Not found</p>;
 
@@ -69,11 +79,17 @@ function TournamentDetailsPanel({ tournamentId }) {
         <span className="badge-gold bg-white/20 text-white">{tournament.format}</span>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl">{tournament.name}</h1>
         <p className="mt-2 text-emerald-100">{tournament.venue} · {tournament.status}</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Link to={`/matches/new?tournament=${tournamentId}`} className="btn-primary bg-white text-emerald-800 hover:bg-emerald-50">
             <Plus className="h-4 w-4" /> Schedule match
           </Link>
+          {isOrganizer && (
+            <button type="button" className="btn-ghost-light" onClick={setupAuction}>
+              <Gavel className="h-4 w-4" /> Start auction
+            </button>
+          )}
           <Link to={`/tournaments/${tournamentId}/auction`} className="btn-ghost-light">Auction room</Link>
+          {user?.token && <FollowButton type="tournament" targetId={tournamentId} className="btn-ghost-light text-sm" />}
         </div>
       </header>
 
@@ -90,13 +106,17 @@ function TournamentDetailsPanel({ tournamentId }) {
           ))}
         </ul>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <select className="input w-full sm:max-w-xs" value={addTeamId} onChange={(e) => setAddTeamId(e.target.value)}>
-            <option value="">Add team…</option>
-            {allTeams.filter((t) => !registered.has(idStr(t))).map((t) => (
-              <option key={t._id} value={t._id}>{t.name}</option>
-            ))}
-          </select>
-          <button type="button" className="btn-secondary w-full sm:w-auto" onClick={registerTeam}>Add</button>
+          {isOrganizer && (
+            <>
+              <select className="input w-full sm:max-w-xs" value={addTeamId} onChange={(e) => setAddTeamId(e.target.value)}>
+                <option value="">Add team…</option>
+                {allTeams.filter((t) => !registered.has(idStr(t))).map((t) => (
+                  <option key={t._id} value={t._id}>{t.name}</option>
+                ))}
+              </select>
+              <button type="button" className="btn-secondary w-full sm:w-auto" onClick={registerTeam}>Add</button>
+            </>
+          )}
         </div>
       </section>
 
