@@ -9,6 +9,10 @@ import registerScoreSocket from './sockets/scoreSocket.js';
 const PORT = process.env.PORT || 5000;
 
 const start = async () => {
+  if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET is missing in server/.env');
+    process.exit(1);
+  }
   await connectDB();
   initCloudinary();
 

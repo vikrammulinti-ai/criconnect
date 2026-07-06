@@ -16,6 +16,10 @@ export const getRecruitments = asyncHandler(async (req, res) => {
 });
 
 export const applyRecruitment = asyncHandler(async (req, res) => {
+  if (!['player', 'scorer', 'organizer', 'admin'].includes(req.user.role)) {
+    res.status(403);
+    throw new Error('Only players can apply. Register or sign in with a player account.');
+  }
   const post = await Recruitment.findById(req.params.id);
   post.applications.push({
     applicant: req.user._id,

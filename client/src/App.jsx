@@ -1,9 +1,12 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
+import AuthBootstrap from './components/auth/AuthBootstrap';
+import GuestRoute from './components/auth/GuestRoute';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import Unauthorized from './pages/auth/Unauthorized';
 import Dashboard from './pages/Dashboard';
 import Matches from './pages/matches/Matches';
 import MatchDetails from './pages/matches/MatchDetails';
@@ -28,38 +31,42 @@ import AuctionRoom from './pages/auction/AuctionRoom';
 
 const organizer = ['admin', 'organizer'];
 const scorer = ['admin', 'organizer', 'scorer'];
+const playerRoles = ['admin', 'organizer', 'player', 'scorer'];
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<Home />} />
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
-          <Route path="matches" element={<Matches />} />
-          <Route path="matches/new" element={<ProtectedRoute roles={scorer}><CreateMatch /></ProtectedRoute>} />
-          <Route path="matches/:id" element={<MatchDetails />} />
-          <Route path="matches/:id/start" element={<ProtectedRoute roles={scorer}><StartMatch /></ProtectedRoute>} />
-          <Route path="matches/:id/score" element={<ProtectedRoute roles={scorer}><LiveScoring /></ProtectedRoute>} />
-          <Route path="teams" element={<Teams />} />
-          <Route path="teams/new" element={<ProtectedRoute><CreateTeam /></ProtectedRoute>} />
-          <Route path="teams/:id" element={<TeamDetails />} />
-          <Route path="tournaments" element={<Tournaments />} />
-          <Route path="tournaments/new" element={<ProtectedRoute roles={organizer}><CreateTournament /></ProtectedRoute>} />
-          <Route path="tournaments/:id" element={<TournamentDetails />} />
-          <Route path="tournaments/:id/auction" element={<AuctionRoom />} />
-          <Route path="players" element={<Players />} />
-          <Route path="players/:id" element={<PlayerDetails />} />
-          <Route path="feed" element={<SocialFeed />} />
-          <Route path="recruitment" element={<Recruitment />} />
-          <Route path="recruitment/new" element={<ProtectedRoute roles={organizer}><CreateRecruitment /></ProtectedRoute>} />
-          <Route path="colleges" element={<CollegeLeaderboard />} />
-          <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
-          <Route path="notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
-        </Route>
-      </Routes>
+      <AuthBootstrap>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<Home />} />
+            <Route path="login" element={<GuestRoute><Login /></GuestRoute>} />
+            <Route path="register" element={<GuestRoute><Register /></GuestRoute>} />
+            <Route path="unauthorized" element={<ProtectedRoute><Unauthorized /></ProtectedRoute>} />
+            <Route path="matches" element={<Matches />} />
+            <Route path="matches/new" element={<ProtectedRoute roles={scorer}><CreateMatch /></ProtectedRoute>} />
+            <Route path="matches/:id" element={<MatchDetails />} />
+            <Route path="matches/:id/start" element={<ProtectedRoute roles={scorer}><StartMatch /></ProtectedRoute>} />
+            <Route path="matches/:id/score" element={<ProtectedRoute roles={scorer}><LiveScoring /></ProtectedRoute>} />
+            <Route path="teams" element={<Teams />} />
+            <Route path="teams/new" element={<ProtectedRoute><CreateTeam /></ProtectedRoute>} />
+            <Route path="teams/:id" element={<TeamDetails />} />
+            <Route path="tournaments" element={<Tournaments />} />
+            <Route path="tournaments/new" element={<ProtectedRoute roles={organizer}><CreateTournament /></ProtectedRoute>} />
+            <Route path="tournaments/:id" element={<TournamentDetails />} />
+            <Route path="tournaments/:id/auction" element={<AuctionRoom />} />
+            <Route path="players" element={<Players />} />
+            <Route path="players/:id" element={<PlayerDetails />} />
+            <Route path="feed" element={<ProtectedRoute><SocialFeed /></ProtectedRoute>} />
+            <Route path="recruitment" element={<Recruitment />} />
+            <Route path="recruitment/new" element={<ProtectedRoute roles={organizer}><CreateRecruitment /></ProtectedRoute>} />
+            <Route path="colleges" element={<CollegeLeaderboard />} />
+            <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="profile" element={<ProtectedRoute roles={playerRoles}><MyProfile /></ProtectedRoute>} />
+            <Route path="notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+          </Route>
+        </Routes>
+      </AuthBootstrap>
     </BrowserRouter>
   );
 }

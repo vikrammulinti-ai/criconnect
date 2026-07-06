@@ -1,14 +1,21 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowRight, Lock, Mail, Trophy } from 'lucide-react';
-import { loginUser } from '../../store/authSlice';
+import { clearAuthError, loginUser } from '../../store/authSlice';
+import Alert from '../../components/ui/Alert';
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get('session') === 'expired';
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((s) => s.auth);
+
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -35,6 +42,12 @@ export default function Login() {
           <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600 lg:hidden">
             Demo: organizer@criconnect.com / demo123
           </p>
+
+          {sessionExpired && (
+            <div className="mt-4">
+              <Alert type="info" message="Your session expired. Please sign in again." />
+            </div>
+          )}
 
           <div className="mt-8 space-y-5">
             <label className="block">
@@ -69,7 +82,7 @@ export default function Login() {
                 />
               </span>
             </label>
-            {error && <p className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+            {error && <Alert type="error" message={error} />}
             <button type="submit" className="btn-primary w-full py-3" disabled={loading}>
               {loading ? 'Signing in…' : <>Continue <ArrowRight className="h-4 w-4" /></>}
             </button>

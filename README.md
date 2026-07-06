@@ -17,6 +17,7 @@ Full planning and report documents live in **[`docs/`](./docs/README.md)**:
 | [UI screen mapping](./docs/07-ui-screen-mapping.md) | Figma ↔ React routes |
 | [Project report (IEEE)](./docs/08-project-report.md) | Full capstone report draft |
 | [Viva demo script](./docs/09-viva-demo-script.md) | 15-minute presentation flow |
+| [Authentication](./docs/10-authentication.md) | JWT, roles, route protection |
 
 ## Quick start
 

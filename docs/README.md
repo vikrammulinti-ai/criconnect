@@ -13,6 +13,7 @@ Capstone planning and documentation for the **CricConnect** MERN cricket platfor
 | 7 | [UI Screen Mapping](./07-ui-screen-mapping.md) | Figma/prototype ↔ React routes |
 | 8 | [Project Report (IEEE)](./08-project-report.md) | Full capstone report draft |
 | 9 | [Viva Demo Script](./09-viva-demo-script.md) | 15-minute presentation & demo flow |
+| 10 | [Authentication & Authorization](./10-authentication.md) | JWT, roles, route protection |
 
 ## How to use
 

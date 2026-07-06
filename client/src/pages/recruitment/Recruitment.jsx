@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { Briefcase, MapPin } from 'lucide-react';
 import api from '../../services/api';
 import Loader from '../../components/common/Loader';
@@ -7,6 +8,7 @@ import SectionTitle from '../../components/ui/SectionTitle';
 import Alert from '../../components/ui/Alert';
 
 export default function Recruitment() {
+  const { user } = useSelector((s) => s.auth);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
@@ -16,6 +18,14 @@ export default function Recruitment() {
   }, []);
 
   const apply = async (postId) => {
+    if (!user?.token) {
+      setNotice({ type: 'error', message: 'Sign in to apply for openings.' });
+      return;
+    }
+    if (user.role === 'viewer') {
+      setNotice({ type: 'error', message: 'Register as a player to apply. Viewers can browse only.' });
+      return;
+    }
     try {
       await api.post(`/recruitment/${postId}/apply`, { message: 'Interested — available for trial.' });
       setNotice({ type: 'success', message: 'Application sent!' });

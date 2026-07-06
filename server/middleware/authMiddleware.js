@@ -1,5 +1,5 @@
-import jwt from 'jsonwebtoken';
 import asyncHandler from 'express-async-handler';
+import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
 export const protect = asyncHandler(async (req, res, next) => {
@@ -9,23 +9,39 @@ export const protect = asyncHandler(async (req, res, next) => {
   }
   if (!token) {
     res.status(401);
-    throw new Error('Not authorized — no token');
+    throw new Error('Not authorized — please sign in');
   }
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  req.user = await User.findById(decoded.id).select('-password');
-  if (!req.user) {
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.id).select('-password');
+    if (!req.user) {
+      res.status(401);
+      throw new Error('User no longer exists — please sign in again');
+    }
+    next();
+  } catch (err) {
     res.status(401);
-    throw new Error('User not found');
+    if (err.name === 'TokenExpiredError') {
+      throw new Error('Session expired — please sign in again');
+    }
+    if (err.name === 'JsonWebTokenError') {
+      throw new Error('Invalid session — please sign in again');
+    }
+    throw err;
   }
-  next();
 });
 
 export const authorize =
   (...roles) =>
   (req, res, next) => {
+    if (!req.user) {
+      res.status(401);
+      throw new Error('Not authorized — please sign in');
+    }
     if (!roles.includes(req.user.role)) {
       res.status(403);
-      throw new Error(`Role ${req.user.role} is not allowed`);
+      throw new Error(`Access denied — ${req.user.role} role cannot perform this action`);
     }
     next();
   };
